@@ -50,11 +50,10 @@ sudo systemctl restart dnsmasq
 sudo wget http://boot.ipxe.org/undionly.kpxe -O /var/ftpd/undionly.kpxe
 ```
 
-6. Download the DiskSlaw.iso and a Debian LiveCD ISO (For the HTTP bootable linux kernel and initrd, in the future we will have it built in)
+6. Download the DiskSlaw.iso (0.3 or higher)
 
 ```
-wget https://github.com/maltob/DiskSlaw/releases/download/v0.2-alpha/diskslaw_0.2.iso -O diskslaw.iso
-wget https://cdimage.debian.org/debian-cd/current-live/amd64/iso-hybrid/debian-live-9.6.0-amd64-xfce.iso -O debian-amd64.iso
+wget https://github.com/maltob/DiskSlaw/releases/download/v0.3-alpha/diskslaw_0.3.iso -O diskslaw.iso
 ```
 
 7. Mount the iso so we can copy the files off it
@@ -62,16 +61,12 @@ wget https://cdimage.debian.org/debian-cd/current-live/amd64/iso-hybrid/debian-l
 ```
 sudo mkdir /mnt/diskslaw
 sudo mount -o loop diskslaw.iso /mnt/diskslaw
-sudo mkdir /mnt/debian
-sudo mount -o loop debian-amd64.iso /mnt/debian
 ```
 
 8. Copy the kernel, initrd and filesystem.squashfs into the nginx server directory
 
 ```
-sudo cp /mnt/diskslaw/casper/filesystem.squashfs /var/www/html/
-sudo cp /mnt/debian/live/initrd.img* /var/www/html/initrd.img
-sudo cd /mnt/debian/live/vmlinuz* /var/www/html/vmlinuz
+sudo cp /mnt/diskslaw/casper/{filesystem.squashfs,vmlinuz,initrd.lz} /var/www/html/
 ```
 
 9. Unmount the ISO
@@ -81,13 +76,13 @@ umount /mnt/diskslaw
 umount /mnt/debian
 ```
 
-10. Create the iPXE file, again remember to replace the HTTP portion
+10. Create the iPXE file, again remember to replace the HTTP portion with your IP
 ```nano /var/www/html/wipe.ipxe```
 
 ```
 #!ipxe
 kernel http://192.168.43.209/vmlinuz
-initrd http://192.168.43.209/initrd.img
+initrd http://192.168.43.209/initrd.lz
 imgargs vmlinuz boot=live dhcp fetch=http://192.168.43.209/casper/filesystem.squashfs nouveau.modeset=0 nomodeset --
 boot
 ```
